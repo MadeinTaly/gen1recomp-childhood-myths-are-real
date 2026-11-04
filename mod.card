@@ -2,7 +2,6 @@
 return {
   summary = "The playground legends of 1998, made true -- Mew under the truck, a ghost you can catch, a garden behind Bill's house, an S.S. ANNE that comes back, and a kid who keeps score of all of it.",
   author = "MadeinTaly",
-  support = "https://linktr.ee/made_in_taly",
   tags = { "myths", "legends", "gameplay", "experimental", "encounters" },
   compat = { modApi = 2 },
   differences = {
