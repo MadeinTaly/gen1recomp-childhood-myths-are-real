@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0-beta.4 -- no support link
+
+- The support link is gone from the mod's details and from the README.
+  Nothing else changes.
+
 ## 0.3.0-beta.3 — the truck and the kid could never speak
 
 Reported: the kid who keeps score of the myths shows unreadable glyphs.
