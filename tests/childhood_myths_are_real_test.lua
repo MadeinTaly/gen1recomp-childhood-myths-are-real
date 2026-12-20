@@ -495,6 +495,16 @@ do
     "and carries no ROM source line")
 end
 
+-- A dataset of its own. It inherits only methods from the Data singleton: the
+-- namespaces an earlier load filled in would collide with a second one.
+local function freshData()
+  return setmetatable(T.fixtures.fresh(), { __index = function(_, k)
+    local v = Data[k]
+    if type(v) == "function" then return v end
+    return nil
+  end })
+end
+
 -- ------- the cells are put to the map, not taken on trust
 --
 -- This is the section the 0.2.0 suite could not have: every assertion above
@@ -509,12 +519,7 @@ end
 -- shipping -- and assert the myth relocates onto a cell the player can
 -- stand on rather than never firing.
 do
-  local D = T.fixtures.fresh()
-  setmetatable(D, { __index = function(_, k)
-    local v = Data[k]
-    if type(v) == "function" then return v end
-    return nil
-  end })
+  local D = freshData()
 
   local SOLID, FLOOR = 0, 1
   local function tiles(id)
@@ -750,6 +755,56 @@ do
   T.check(fellThrough, "and a talk with no object at all is not ours to answer")
 
   run.loader.game = nil
+end
+
+-- ------- the lib files load through the loader, or the mod says so
+do
+  local function slurp(relative)
+    local f = assert(io.open(DIR .. "/" .. relative, "rb"), relative)
+    local body = f:read("*a")
+    f:close()
+    return body
+  end
+
+  local files = { ["main.lua"] = slurp("main.lua"),
+                  ["manifest.json"] = slurp("manifest.json") }
+  local libs = {}
+  for name in files["main.lua"]:gmatch('lib%("([%w_]+)"%)') do
+    libs[#libs + 1] = "lib/" .. name .. ".lua"
+    files[libs[#libs]] = slurp(libs[#libs])
+  end
+  T.check(#libs > 0, "main.lua loads its lib files")
+
+  -- `require` never resolves a mod's own file in game
+  for path, body in pairs(files) do
+    for name in body:gmatch('require[%s%(,]*["\']([^"\']+)') do
+      T.check(name:find("^src%.") ~= nil, path .. " requires an engine module: " .. name)
+    end
+  end
+
+  local function bootWithout(missing)
+    local mounted = {}
+    for path, body in pairs(files) do
+      if path ~= missing then mounted["mods/" .. ID .. "/" .. path] = body end
+    end
+    SaveData.loadOptions = function(fs)
+      local opts = realLoadOptions(fs)
+      opts.mods = opts.mods or {}
+      opts.mods[ID] = true
+      return opts
+    end
+    local boot = T.sdk.loadMod("mods/" .. ID,
+      { data = freshData(), fs = T.sdk.memfs(mounted) })
+    SaveData.loadOptions = realLoadOptions
+    boot.release()
+    return boot
+  end
+
+  T.eq(#bootWithout(nil).errors, 0, "the shipped files alone load clean")
+  for _, path in ipairs(libs) do
+    local errors = bootWithout(path).errors
+    T.check(#errors > 0, "without " .. path .. " the load fails loudly")
+  end
 end
 
 run.release()

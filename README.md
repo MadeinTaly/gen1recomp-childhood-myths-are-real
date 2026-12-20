@@ -94,7 +94,11 @@ POKEPORT_DATA_DIR=tests/fixture_data \
 python3 mods/childhood_myths_are_real/tools/make_truck.py  # redraws the truck
 ```
 
-The suite is 17 checks on the ROM-free fixture, and more still on a full
+`main.lua` only wires things together. Each myth lives in its own file under
+`lib/`, next to the dock the truck and the kid share, the save-safety code
+(`home.lua`) and two helpers.
+
+The suite runs on the ROM-free fixture, and checks more on a full
 dataset -- including the kid's own block, which only runs there, and only
 when the dataset actually carries a usable stand-in sprite for him. If
 you change how saving inside a myth behaves, sabotage the change and watch

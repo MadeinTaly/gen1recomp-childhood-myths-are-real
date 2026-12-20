@@ -1,0 +1,91 @@
+-- The garden behind Bill's house: a real map with grass in it, entered from
+-- any corner of the house.
+
+local HOUSE = "BILLS_HOUSE"
+
+local WILD = {
+  { level = 28, species = "EEVEE" },
+  { level = 30, species = "DITTO" },
+  { level = 28, species = "EEVEE" },
+  { level = 32, species = "CHANSEY" },
+  { level = 30, species = "DITTO" },
+  { level = 34, species = "PORYGON" },
+  { level = 30, species = "LAPRAS" },
+  { level = 32, species = "CHANSEY" },
+  { level = 34, species = "PORYGON" },
+  { level = 36, species = "LAPRAS" },
+}
+
+-- OVERWORLD blocks: tall grass, path, and a solid one that reads as fence
+local G, P, W = 11, 1, 3
+local BLOCKS = {
+  W, W, W, W, W, W,
+  W, G, G, G, G, W,
+  W, G, P, P, G, W,
+  W, G, P, P, G, W,
+  W, G, G, G, G, W,
+  W, W, P, P, W, W,
+}
+
+-- used when the dataset cannot say which cells are walkable
+local FALLBACK_ENTRY = { x = 0, y = 2 }
+
+local function cellKey(x, y) return x .. "," .. y end
+
+return function(mod, common, cells, GARDEN)
+  local slots = {}
+  for _, slot in ipairs(WILD) do
+    if common.have("pokemon", slot.species) then slots[#slots + 1] = slot end
+  end
+  if not (common.have("maps", HOUSE) and common.have("tilesets", "OVERWORLD")
+          and #slots > 0) then
+    return
+  end
+
+  -- A patch replaces `warps`, so the house's own exits are copied from the
+  -- record: restating them by hand could seal the player inside.
+  local house = mod.content.maps:get(HOUSE)
+  local warps, taken = {}, {}
+  for _, warp in ipairs(house.warps or {}) do
+    warps[#warps + 1] = warp
+    taken[cellKey(warp.x, warp.y)] = true
+  end
+  local firstEntry = #warps + 1
+
+  -- The nearest standable cell to each corner. Never one that already carries
+  -- a warp: that would turn the front door into the passage.
+  local function free(x, y) return not taken[cellKey(x, y)] end
+  local function addEntry(cell)
+    taken[cellKey(cell.x, cell.y)] = true
+    warps[#warps + 1] = { x = cell.x, y = cell.y, destMap = GARDEN, destWarp = 1 }
+  end
+
+  local w, h = cells.bounds(house)
+  local corners = {
+    { x = 0, y = 0 }, { x = w - 1, y = 0 },
+    { x = 0, y = h - 1 }, { x = w - 1, y = h - 1 },
+  }
+  for _, corner in ipairs(corners) do
+    local cell = cells.nearestStandable(house, corner, free)
+    if free(cell.x, cell.y) and cells.standable(house, cell.x, cell.y) ~= false then
+      addEntry(cell)
+    end
+  end
+  if #warps < firstEntry then addEntry(FALLBACK_ENTRY) end
+
+  mod.log:info("garden entrances: %d", #warps - firstEntry + 1)
+
+  mod.content.maps:register(GARDEN, {
+    id = GARDEN, label = "BILL'S GARDEN", index = 1001,
+    tileset = "OVERWORLD", width = 6, height = 6, borderBlock = W,
+    palette = "PALLET",
+    blocks = BLOCKS,
+    -- cells, not blocks: the path block (2,5) covers x=4..5, y=10..11
+    warps = {
+      { x = 5, y = 11, destMap = HOUSE, destWarp = firstEntry },
+      { x = 6, y = 11, destMap = HOUSE, destWarp = firstEntry },
+    },
+  })
+  mod.content.encounters:register(GARDEN, { grass = { rate = 25, slots = slots } })
+  mod.content.maps:patch(HOUSE, { warps = warps })
+end
