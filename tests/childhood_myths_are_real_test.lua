@@ -699,6 +699,16 @@ do
     "a party that does not is still answered")
   T.eq(#pushedHere, 1, "with the refusal alone, and no battle")
 
+  -- walking into the garden is what proves that rumour: without it the kid
+  -- keeps asking for BILLS GARDEN and never pays off
+  kanto.loader.modSave[ID] = { truck = true, ghost = true, anne = true }
+  local garden = MapScripts.get(GARDEN)
+  if garden and garden.onEnter then garden.onEnter(game(), {}, "BILLS_HOUSE") end
+  T.eq(kanto.loader.modSave[ID].garden, true, "entering the garden is remembered")
+  dock.onInteract(game(), nil, 6, 0)
+  T.eq(pushedHere[1] and pushedHere[1].kind, "wild",
+    "so with the other three proven the kid pays off")
+
   Data.map_scripts = realChains
   MapScripts.invalidate("POKEMON_TOWER_6F")
   MapScripts.invalidate("VERMILION_DOCK")

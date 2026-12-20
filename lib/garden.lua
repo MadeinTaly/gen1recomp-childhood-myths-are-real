@@ -88,4 +88,8 @@ return function(mod, common, cells, GARDEN)
   })
   mod.content.encounters:register(GARDEN, { grass = { rate = 25, slots = slots } })
   mod.content.maps:patch(HOUSE, { warps = warps })
+
+  mod.content.map_scripts:register(GARDEN, {
+    onEnter = function() common.remember("garden") end,
+  })
 end
