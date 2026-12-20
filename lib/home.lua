@@ -12,11 +12,16 @@ local OUR_MAPS = { [GARDEN] = true }
 -- below it.
 local HOME = { map = "REDS_HOUSE_2F", x = 0, y = 2, facing = "down" }
 
+-- Where Red's front door, a LAST_MAP warp, has to lead; the same cell the
+-- engine uses for a fresh save.
+local TOWN = { id = "PALLET_TOWN", x = 5, y = 6 }
+
 local function rehome(save)
   local p = save and save.player
   if not (p and OUR_MAPS[p.map]) then return false end
   p.map, p.x, p.y, p.facing = HOME.map, HOME.x, HOME.y, HOME.facing
   p.surfing = false
+  save.lastOutdoor = { id = TOWN.id, x = TOWN.x, y = TOWN.y }
   return true
 end
 

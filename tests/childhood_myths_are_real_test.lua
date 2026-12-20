@@ -168,6 +168,20 @@ do
 end
 
 do
+  -- Red's front door is a LAST_MAP warp too, so waking up at home has to
+  -- bring the town outside it along
+  local save = { player = { map = GARDEN, x = 5, y = 5, facing = "up" },
+                 lastOutdoor = { id = "ROUTE_25", x = 45, y = 3 } }
+  exports.rehome(save)
+  T.eq(save.lastOutdoor.id, "PALLET_TOWN", "the door downstairs opens on Pallet Town")
+
+  local elsewhere = { id = "ROUTE_25", x = 45, y = 3 }
+  save = { player = { map = "BILLS_HOUSE", x = 2, y = 6 }, lastOutdoor = elsewhere }
+  exports.rehome(save)
+  T.eq(save.lastOutdoor, elsewhere, "a save on a base map keeps its own")
+end
+
+do
   -- it must not touch anybody else's save
   local save = { player = { map = "CERULEAN_CITY", x = 9, y = 9, facing = "left" } }
   local moved = exports.rehome(save)
