@@ -709,6 +709,32 @@ do
   T.eq(pushedHere[1] and pushedHere[1].kind, "wild",
     "so with the other three proven the kid pays off")
 
+  -- The engine remembers the last outdoor map on the way out of one, and the
+  -- garden counts as one. Bill's front door is a LAST_MAP warp, so it must
+  -- still lead to the route and not back into the garden.
+  do
+    local Warp = require("src.world.Warp")
+    D.maps.ROUTE_25 = { id = "ROUTE_25", width = 30, height = 9,
+      warps = { { x = 45, y = 3, destMap = "BILLS_HOUSE", destWarp = 1 } } }
+    T.check(Map.isOutside(D.maps[GARDEN]), "the engine counts the garden as outdoors")
+
+    local g = game()
+    local ow = { lastOutdoor = { id = GARDEN, x = 5, y = 11 } }
+    g.save.lastOutdoor = ow.lastOutdoor
+    local house = MapScripts.get("BILLS_HOUSE")
+    if house and house.onEnter then house.onEnter(g, ow, GARDEN) end
+    local out, x, y = Warp.destination(D, { destMap = "LAST_MAP", destWarp = 1 },
+      ow.lastOutdoor)
+    T.eq(out, "ROUTE_25", "the front door still leads outside after the garden")
+    T.eq(x .. "," .. y, "45,3", "onto the house's own door")
+    T.eq(g.save.lastOutdoor, ow.lastOutdoor, "and the save agrees")
+
+    local route = { id = "CERULEAN_CITY", x = 1, y = 1 }
+    ow = { lastOutdoor = route }
+    if house and house.onEnter then house.onEnter(game(), ow, "CERULEAN_CITY") end
+    T.eq(ow.lastOutdoor, route, "any other last outdoor map is left alone")
+  end
+
   Data.map_scripts = realChains
   MapScripts.invalidate("POKEMON_TOWER_6F")
   MapScripts.invalidate("VERMILION_DOCK")

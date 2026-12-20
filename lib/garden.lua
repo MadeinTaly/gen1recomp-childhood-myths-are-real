@@ -2,6 +2,7 @@
 -- any corner of the house.
 
 local HOUSE = "BILLS_HOUSE"
+local STREET = "ROUTE_25"
 
 local WILD = {
   { level = 28, species = "EEVEE" },
@@ -31,6 +32,16 @@ local BLOCKS = {
 local FALLBACK_ENTRY = { x = 0, y = 2 }
 
 local function cellKey(x, y) return x .. "," .. y end
+
+-- The house's door on the street, or nil, which the engine answers with the
+-- last heal point.
+local function streetDoor(data)
+  local street = data.maps[STREET]
+  for _, warp in ipairs(street and street.warps or {}) do
+    if warp.destMap == HOUSE then return { id = STREET, x = warp.x, y = warp.y } end
+  end
+  return nil
+end
 
 return function(mod, common, cells, GARDEN)
   local slots = {}
@@ -91,5 +102,15 @@ return function(mod, common, cells, GARDEN)
 
   mod.content.map_scripts:register(GARDEN, {
     onEnter = function() common.remember("garden") end,
+  })
+
+  -- The garden's tileset makes it the last outdoor map on the way out, and the
+  -- house's front door is a LAST_MAP warp: left alone it leads back in here.
+  mod.content.map_scripts:register(HOUSE, {
+    onEnter = function(game, ow)
+      if not (ow.lastOutdoor and ow.lastOutdoor.id == GARDEN) then return end
+      ow.lastOutdoor = streetDoor(game.data)
+      game.save.lastOutdoor = ow.lastOutdoor
+    end,
   })
 end
