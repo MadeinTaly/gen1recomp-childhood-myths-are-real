@@ -28,8 +28,13 @@ return function(mod)
   end
 
   -- Battle first, text on top: closing the box uncovers the battle.
-  function common.encounter(game, species, level, message)
-    game.stack:push(BattleState.newWild(game, species, level))
+  -- afterBattle is what blacks the player out on a loss.
+  function common.encounter(game, ow, species, level, message)
+    local battle = BattleState.newWild(game, species, level)
+    if ow and ow.afterBattle then
+      battle.onFinish = function(result) ow:afterBattle(result, battle) end
+    end
+    game.stack:push(battle)
     common.say(game, message)
   end
 

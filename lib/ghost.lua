@@ -18,7 +18,7 @@ return function(mod, common)
   if not (common.have("maps", FLOOR) and common.have("pokemon", SPECIES)) then return end
 
   mod.content.map_scripts:register(FLOOR, {
-    onStep = function(game)
+    onStep = function(game, ow)
       if not common.on("ghost") or common.found("ghost") or hasScope(game) then
         return false
       end
@@ -28,7 +28,7 @@ return function(mod, common)
       if walked < WALK_BEFORE then return false end
 
       common.remember("ghost")
-      common.encounter(game, SPECIES, LEVEL,
+      common.encounter(game, ow, SPECIES, LEVEL,
         "The air here is\ncold and still.\fA SHAPE notices\nyou, and waits.")
       return true
     end,

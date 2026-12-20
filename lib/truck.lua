@@ -42,7 +42,7 @@ return function(common)
     end
 
     common.remember("truck")
-    common.encounter(game, "MEW", 7,
+    common.encounter(game, ow, "MEW", 7,
       "You shoved the\nTRUCK aside!\fSomething was\nsleeping under it!")
     return true
   end

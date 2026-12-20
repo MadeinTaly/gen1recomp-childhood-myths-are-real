@@ -24,7 +24,7 @@ return function(mod, common, truck, kid)
     local name = type(target) == "table" and target.name or nil
     local game = mod.game
     if game then
-      if name == kid.name and kid.talk(game) then return end
+      if name == kid.name and kid.talk(game, ow) then return end
       if name == truck.name and truck.talk(game, ow) then return end
     end
     return next(ow, target)
@@ -39,7 +39,7 @@ return function(mod, common, truck, kid)
   -- for a boot where onInteract is reached first or these are not objects
   mod.content.map_scripts:register(DOCK, {
     onInteract = function(game, ow, fx, fy)
-      if kid.available and fx == kid.x and fy == kid.y then return kid.talk(game) end
+      if kid.available and fx == kid.x and fy == kid.y then return kid.talk(game, ow) end
       if fx == truck.x and fy == truck.y then return truck.talk(game, ow) end
       return false
     end,

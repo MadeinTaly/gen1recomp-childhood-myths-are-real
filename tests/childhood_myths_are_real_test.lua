@@ -735,6 +735,31 @@ do
     T.eq(ow.lastOutdoor, route, "any other last outdoor map is left alone")
   end
 
+  -- the blackout hangs off onFinish: without it a lost battle leaves the
+  -- player walking around with a fainted party
+  do
+    local finished
+    local ow = { partyKnows = function() return {} end,
+                 afterBattle = function(_, result, battle)
+                   finished = { result = result, battle = battle }
+                 end }
+    local function loses(label, fire)
+      finished = nil
+      fire()
+      local battle = pushedHere[1]
+      if battle and battle.onFinish then battle.onFinish("lose") end
+      T.check(finished and finished.result == "lose" and finished.battle == battle,
+        label .. ": the overworld hears how the battle ended")
+    end
+
+    kanto.loader.modSave[ID] = {}
+    loses("truck", function() dock.onInteract(game(), ow, 4, 0) end)
+    kanto.loader.modSave[ID] = { ghostSteps = 99 }
+    loses("ghost", function() tower.onStep(game(), ow, 5, 9) end)
+    kanto.loader.modSave[ID] = { truck = true, ghost = true, garden = true, anne = true }
+    loses("kid", function() dock.onInteract(game(), ow, 6, 0) end)
+  end
+
   Data.map_scripts = realChains
   MapScripts.invalidate("POKEMON_TOWER_6F")
   MapScripts.invalidate("VERMILION_DOCK")

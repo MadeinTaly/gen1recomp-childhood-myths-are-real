@@ -40,7 +40,7 @@ return function(common)
     return missing
   end
 
-  function kid.talk(game)
+  function kid.talk(game, ow)
     if not common.on("kid") then return false end
 
     if common.found("kid") then
@@ -52,7 +52,7 @@ return function(common)
 
     if #missing == 0 then
       common.remember("kid")
-      common.encounter(game, REWARD_SPECIES, REWARD_LEVEL,
+      common.encounter(game, ow, REWARD_SPECIES, REWARD_LEVEL,
         "YOU WERE RIGHT\nABOUT ALL OF IT!\fEVEN THIS ONE\nWAS TRUE ALL\vALONG...")
       return true
     end
