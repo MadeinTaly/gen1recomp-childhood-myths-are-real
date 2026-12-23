@@ -6,3 +6,5 @@ tests/drive_childhood_myths_are_real.lua
 # The art generator is source, not runtime -- the PNG it wrote ships, the
 # script that drew it lives in the repo for whoever redraws it.
 tools/make_truck.py
+# README pictures, not part of the mod.
+docs/cover.png

@@ -1,5 +1,7 @@
 # Childhood Mythos Are Real
 
+![Childhood Mythos Are Real title card: a pixel-art truck on a pier at night, with a question mark over it](docs/cover.png)
+
 > ### *Memento, puer.*
 
 A mod for [Gen1Recomp](https://github.com/bryanthaboi/gen1recomp).
