@@ -26,6 +26,10 @@ list of what you have found, no marker for what you have not, and no menu
 entry that lights up. Looking was the whole point; a checklist would be a
 different mod, and a worse one.
 
+Unless you ask for one: **RUMOURS**, under `OPTIONS` and off by default, adds a
+`RUMOURS` row to the START menu, with one vague line per myth that is switched
+on and whether it has come true yet. It never says where or how.
+
 Each of the five has its own switch under `OPTIONS`. All on. Turning one off
 stops it happening straight away; turning one back on takes a restart,
 because the map and the objects are registered when the mod loads.

@@ -52,6 +52,7 @@ return function(mod, common, cells, GARDEN)
           and #slots > 0) then
     return
   end
+  common.live.garden = true
 
   -- A patch replaces `warps`, so the house's own exits are copied from the
   -- record: restating them by hand could seal the player inside.

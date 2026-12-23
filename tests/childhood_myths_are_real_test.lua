@@ -756,6 +756,54 @@ do
     T.eq(ow.lastOutdoor, route, "any other last outdoor map is left alone")
   end
 
+  -- RUMOURS: the real START menu, off by default, then switched on
+  do
+    local StartMenu = require("src.ui.StartMenu")
+    local options = kanto.loader.modOptions[ID] or {}
+    kanto.loader.modOptions[ID] = options
+
+    local g
+    local function row()
+      g = game()
+      g.save.player.name = "RED"
+      for i, item in ipairs(StartMenu.new(g).items) do
+        if item.label == "RUMOURS" then return item, i end
+      end
+    end
+    local function read()
+      local item = row()
+      if not item then return nil end
+      item.onSelect()
+      return pushedHere[1].pages
+    end
+
+    kanto.loader.modSave[ID] = { truck = true }
+    T.check(row() == nil, "RUMOURS is off until the player asks: no START row")
+
+    options.rumours = true
+    local pages = read()
+    -- this dataset has no VERMILION_CITY, so the S.S. ANNE cannot happen in it
+    T.eq(pages and #pages, 4, "one page per myth this dataset can make happen")
+    T.eq(pages and pages[1][2], "IT WAS TRUE!", "a proven myth is marked")
+    T.eq(pages and pages[2][2], "SO THEY SAY.", "an unproven one is not")
+    for _, page in ipairs(pages or {}) do
+      T.eq(#page, 2, "each rumour is one line and its mark, unwrapped")
+    end
+    if pages then
+      pushedHere[1].onDone()
+      T.eq(pushedHere[2] and pushedHere[2].isMenu, true,
+        "closing it goes back to the START menu")
+    end
+
+    options.ghost = false
+    pages = read()
+    T.eq(pages and #pages, 3, "a myth switched off is not listed")
+
+    for _, key in ipairs({ "truck", "garden", "kid" }) do options[key] = false end
+    T.check(row() == nil, "with nothing to list there is no row")
+    kanto.loader.modOptions[ID] = nil
+  end
+
   -- the blackout hangs off onFinish: without it a lost battle leaves the
   -- player walking around with a fainted party
   do

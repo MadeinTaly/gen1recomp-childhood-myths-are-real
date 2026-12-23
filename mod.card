@@ -21,7 +21,7 @@ return {
       "every Pokemon this mod can give you is a base-game species, so a full box survives the mod being deleted. Nothing here registers a new species",
       "a myth whose map or species your dataset does not carry is simply not registered, rather than failing validation. THE KID follows the same rule for his sprite: no matching id, no kid",
       "switching a myth back ON takes a restart, because the map and the object are registered at load; switching one OFF takes effect at once",
-      "nothing announces itself. There is no list of what you have found and no marker for what you have not -- looking for them was the whole point",
+      "nothing announces itself unless you ask: RUMOURS, off by default, adds a START menu row with one vague line per myth and whether it has come true",
     },
   },
 }

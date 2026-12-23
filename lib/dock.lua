@@ -32,6 +32,7 @@ return function(mod, common, truck, kid)
   end)
 
   if not common.have("maps", DOCK) then return end
+  common.live.truck, common.live.kid = true, kid.available
 
   local objects = { object(1, truck) }
   if kid.available then objects[2] = object(2, kid) end

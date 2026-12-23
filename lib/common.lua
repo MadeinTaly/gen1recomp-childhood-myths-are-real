@@ -4,7 +4,8 @@ local TextBox = require("src.render.TextBox")
 local BattleState = require("src.battle.BattleState")
 
 return function(mod)
-  local common = {}
+  -- live[key]: that myth registered itself, so it can happen on this dataset
+  local common = { live = {} }
 
   function common.on(key)
     local ok, value = pcall(function() return mod.options:get(key) end)
@@ -23,8 +24,8 @@ return function(mod)
   function common.found(key) return mod.save:get(key) == true end
   function common.remember(key) mod.save:set(key, true) end
 
-  function common.say(game, message)
-    game.stack:push(TextBox.new(game, message))
+  function common.say(game, message, onDone)
+    game.stack:push(TextBox.new(game, message, onDone))
   end
 
   -- Battle first, text on top: closing the box uncovers the battle.

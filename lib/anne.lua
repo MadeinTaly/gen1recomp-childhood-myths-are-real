@@ -8,6 +8,7 @@ local CITY = "VERMILION_CITY"
 
 return function(mod, common)
   if not common.have("maps", CITY) then return end
+  common.live.anne = true
 
   mod.content.map_scripts:register(CITY, {
     onEnter = function(game, _, fromMap)

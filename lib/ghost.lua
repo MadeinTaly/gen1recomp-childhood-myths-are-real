@@ -16,6 +16,7 @@ end
 
 return function(mod, common)
   if not (common.have("maps", FLOOR) and common.have("pokemon", SPECIES)) then return end
+  common.live.ghost = true
 
   mod.content.map_scripts:register(FLOOR, {
     -- behind the base script: the first onStep to answer wins, and stepping on

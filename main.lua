@@ -26,6 +26,7 @@ return function(mod)
     { key = "garden", label = "BILLS GARDEN", type = "toggle", default = true },
     { key = "anne",   label = "SS ANNE",      type = "toggle", default = true },
     { key = "kid",    label = "THE KID",      type = "toggle", default = true },
+    { key = "rumours", label = "RUMOURS",     type = "toggle", default = false },
   })
 
   local home = lib("home")
@@ -38,4 +39,5 @@ return function(mod)
   lib("ghost")(mod, common)
   lib("garden")(mod, common, cells, home.GARDEN)
   lib("anne")(mod, common)
+  lib("rumours")(mod, common)
 end
