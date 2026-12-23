@@ -18,6 +18,9 @@ return function(mod, common)
   if not (common.have("maps", FLOOR) and common.have("pokemon", SPECIES)) then return end
 
   mod.content.map_scripts:register(FLOOR, {
+    -- behind the base script: the first onStep to answer wins, and stepping on
+    -- MAROWAK's cell must always be MAROWAK's
+    priority = -1,
     onStep = function(game, ow)
       if not common.on("ghost") or common.found("ghost") or hasScope(game) then
         return false
@@ -27,8 +30,9 @@ return function(mod, common)
       mod.save:set("ghostSteps", walked)
       if walked < WALK_BEFORE then return false end
 
-      common.remember("ghost")
-      common.encounter(game, ow, SPECIES, LEVEL,
+      -- one that got away needs the same grace before it comes back
+      mod.save:set("ghostSteps", 0)
+      common.encounter("ghost", game, ow, SPECIES, LEVEL,
         "The air here is\ncold and still.\fA SHAPE notices\nyou, and waits.")
       return true
     end,

@@ -51,8 +51,7 @@ return function(common)
     local missing = missingMyths()
 
     if #missing == 0 then
-      common.remember("kid")
-      common.encounter(game, ow, REWARD_SPECIES, REWARD_LEVEL,
+      common.encounter("kid", game, ow, REWARD_SPECIES, REWARD_LEVEL,
         "YOU WERE RIGHT\nABOUT ALL OF IT!\fEVEN THIS ONE\nWAS TRUE ALL\vALONG...")
       return true
     end

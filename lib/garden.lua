@@ -71,13 +71,17 @@ return function(mod, common, cells, GARDEN)
     warps[#warps + 1] = { x = cell.x, y = cell.y, destMap = GARDEN, destWarp = 1 }
   end
 
+  -- A warp on a plain floor tile only fires walking off the map's edge.
   local w, h = cells.bounds(house)
+  local function edge(x, y)
+    return free(x, y) and (x == 0 or y == 0 or x == w - 1 or y == h - 1)
+  end
   local corners = {
     { x = 0, y = 0 }, { x = w - 1, y = 0 },
     { x = 0, y = h - 1 }, { x = w - 1, y = h - 1 },
   }
   for _, corner in ipairs(corners) do
-    local cell = cells.nearestStandable(house, corner, free)
+    local cell = cells.nearestStandable(house, corner, edge)
     if free(cell.x, cell.y) and cells.standable(house, cell.x, cell.y) ~= false then
       addEntry(cell)
     end
@@ -99,6 +103,21 @@ return function(mod, common, cells, GARDEN)
   })
   mod.content.encounters:register(GARDEN, { grass = { rate = 25, slots = slots } })
   mod.content.maps:patch(HOUSE, { warps = warps })
+
+  -- Outdoor tilesets only let a warp fire in front of a carpet tile, and the
+  -- garden's exit has none: unlisted here, there is no walking out.
+  if mod.content.field:get("warpCarpets") then
+    mod.content.field:patch("warpCarpets", { edgeMaps = { __append = { GARDEN } } })
+  end
+
+  -- The passage is a warp record whatever the switch says, so while it is off
+  -- the corner leads back to itself.
+  mod.hooks:wrap("warp.destination", function(next, destMap, x, y, ctx)
+    if destMap == GARDEN and not common.on("garden") then
+      return next(HOUSE, ctx.warp.x, ctx.warp.y, ctx)
+    end
+    return next(destMap, x, y, ctx)
+  end)
 
   mod.content.map_scripts:register(GARDEN, {
     onEnter = function() common.remember("garden") end,

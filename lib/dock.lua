@@ -24,8 +24,9 @@ return function(mod, common, truck, kid)
     local name = type(target) == "table" and target.name or nil
     local game = mod.game
     if game then
-      if name == kid.name and kid.talk(game, ow) then return end
-      if name == truck.name and truck.talk(game, ow) then return end
+      -- switched off they stay silent: `next` would look up a missing text
+      if name == kid.name then kid.talk(game, ow) return end
+      if name == truck.name then truck.talk(game, ow) return end
     end
     return next(ow, target)
   end)

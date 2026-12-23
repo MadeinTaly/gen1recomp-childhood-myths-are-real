@@ -29,10 +29,14 @@ return function(mod)
 
   -- Battle first, text on top: closing the box uncovers the battle.
   -- afterBattle is what blacks the player out on a loss.
-  function common.encounter(game, ow, species, level, message)
+  -- Remembered up front so a save made mid-battle cannot farm it; fled or lost,
+  -- it is still out there, as with the engine's own static encounters.
+  function common.encounter(key, game, ow, species, level, message)
+    common.remember(key)
     local battle = BattleState.newWild(game, species, level)
-    if ow and ow.afterBattle then
-      battle.onFinish = function(result) ow:afterBattle(result, battle) end
+    battle.onFinish = function(result)
+      if result == "run" or result == "lose" then mod.save:set(key, false) end
+      if ow and ow.afterBattle then ow:afterBattle(result, battle) end
     end
     game.stack:push(battle)
     common.say(game, message)

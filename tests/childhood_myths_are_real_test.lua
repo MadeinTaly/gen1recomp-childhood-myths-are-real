@@ -560,11 +560,16 @@ do
 
   -- the authored cells are walls here, which is the whole point
   map("POKEMON_TOWER_6F", 9, 10, { { x = 3, y = 10 } })
-  map("BILLS_HOUSE", 4, 4, { { x = 0, y = 2 } }, {
+  map("BILLS_HOUSE", 4, 4, { { x = 0, y = 2 }, { x = 0, y = 0 }, { x = 2, y = 0 } }, {
     { x = 4, y = 6, destMap = "ROUTE_25", destWarp = 1 },
     { x = 5, y = 6, destMap = "ROUTE_25", destWarp = 1 },
   })
   map("VERMILION_DOCK", 14, 6)
+  map("VERMILION_CITY", 20, 18)
+  D.field = D.field or {}
+  D.field.warpCarpets = { edgeMaps = { "SS_ANNE_3F" }, function2Maps = {},
+    function2Tilesets = { "OVERWORLD" }, ssAnneBow = { map = "SS_ANNE_BOW", tile = 21 },
+    tiles = { down = { 18 }, left = { 26 }, right = { 15 }, up = { 92 } } }
   map("REDS_HOUSE_2F", 4, 4)
 
   local template = select(2, next(D.pokemon))
@@ -606,6 +611,8 @@ do
   -- MapScripts composes off the Data SINGLETON, and this load registered
   -- into D -- so the chains have to be the ones under test for the length
   -- of this block, and the singleton's own put back after it.
+  -- The base scripts have to be there too: the game attaches them at boot.
+  require("data.scripts.init")
   local realChains = Data.map_scripts
   Data.map_scripts = D.map_scripts
   MapScripts.invalidate("POKEMON_TOWER_6F")
@@ -774,6 +781,82 @@ do
     loses("kid", function() dock.onInteract(game(), ow, 6, 0) end)
   end
 
+  -- fled or lost, a myth is still there; caught or beaten, it is spent
+  do
+    local memory
+    local function after(key, result, fire)
+      memory = { ghostSteps = 99, garden = true, anne = true,
+                 truck = key == "kid", ghost = key == "kid" }
+      kanto.loader.modSave[ID] = memory
+      fire()
+      T.eq(memory[key], true, key .. ": remembered while the battle runs")
+      pushedHere[1].onFinish(result)
+      return memory[key] == true
+    end
+    for key, fire in pairs({
+      truck = function() dock.onInteract(game(strong), nil, 4, 0) end,
+      ghost = function() tower.onStep(game(), nil, 5, 9) end,
+      kid = function() dock.onInteract(game(), nil, 6, 0) end,
+    }) do
+      T.check(not after(key, "run", fire), key .. ": running does not spend it")
+      T.check(not after(key, "lose", fire), key .. ": nor does blacking out")
+      T.check(after(key, "caught", fire), key .. ": catching it does")
+      T.check(after(key, "win", fire), key .. ": and so does beating it")
+    end
+    after("ghost", "run", function() tower.onStep(game(), nil, 5, 9) end)
+    T.check(not tower.onStep(game(), nil, 5, 9), "a fled ghost gives some steps of grace")
+  end
+
+  -- MAROWAK's cell belongs to the base script even when the ghost is due
+  do
+    kanto.loader.modSave[ID] = { ghostSteps = 99 }
+    local g = game()
+    g.data = setmetatable({ text = setmetatable({}, { __index = function() return "..." end }) },
+      { __index = D })
+    T.check(tower.onStep(g, nil, 10, 16), "MAROWAK's cell answers")
+    T.check(not kanto.loader.modSave[ID].ghost, "and it is not our ghost that did")
+  end
+
+  -- the ship sails again when boarded and left, which closes the dock
+  do
+    local city = MapScripts.get("VERMILION_CITY")
+    local function sails(memory, from)
+      kanto.loader.modSave[ID] = memory
+      local g = game()
+      g.save.flags = { EVENT_SS_ANNE_LEFT = true, EVENT_BEAT_CHAMPION_RIVAL = true }
+      city.onEnter(g, {}, from)
+      return not g.save.flags.EVENT_SS_ANNE_LEFT
+    end
+    T.check(sails({ anne = true }, "ROUTE_6"), "the ship returns while the dock has myths left")
+    T.check(not sails({ anne = true }, "VERMILION_DOCK"), "but not as it leaves")
+    T.check(not sails({ anne = true, truck = true, kid = true }, "ROUTE_6"),
+      "and stays gone once the dock is done")
+  end
+
+  -- walking down off the garden's exit has to leave it
+  do
+    local Warp = require("src.world.Warp")
+    local view = Map.new(D.maps[GARDEN], D.tilesets.OVERWORLD)
+    for _, w in ipairs(D.maps[GARDEN].warps) do
+      T.check(Warp.extraCheck(view, D.field.warpCarpets, w.x, w.y, "down"),
+        "the garden's exit fires at the map edge")
+    end
+    T.eq(D.field.warpCarpets.edgeMaps[1], "SS_ANNE_3F", "the base entry is kept")
+    for _, w in ipairs(passages) do
+      T.check(w.x == 0 or w.y == 0 or w.x == 7 or w.y == 7,
+        "a passage sits on the edge, where a floor warp can fire")
+    end
+
+    local options = kanto.loader.modOptions[ID] or {}
+    kanto.loader.modOptions[ID] = options
+    options.garden = false
+    local out, x, y = Warp.destination(D, passages[1])
+    T.eq(out .. x .. "," .. y, "BILLS_HOUSE" .. passages[1].x .. "," .. passages[1].y,
+      "BILLS GARDEN off: the corner is a corner")
+    options.garden = nil
+    T.eq(Warp.destination(D, passages[1]), GARDEN, "and on again it is the passage")
+  end
+
   Data.map_scripts = realChains
   MapScripts.invalidate("POKEMON_TOWER_6F")
   MapScripts.invalidate("VERMILION_DOCK")
@@ -820,6 +903,15 @@ do
       name .. " is answered by this mod, not by the text tables it has no id in")
     T.check(#said > 0, "and something is actually said")
   end
+
+  store.kid, store.truck = false, false
+  for _, name in ipairs({ "CHILDHOOD_MYTHS_KID", "CHILDHOOD_MYTHS_TRUCK" }) do
+    fellThrough, said = false, {}
+    Runtime.call("world.talk", fallback, {}, { name = name })
+    T.check(not fellThrough and #said == 0,
+      name .. " switched off is silent, not a missing text id")
+  end
+  store.kid, store.truck = nil, nil
 
   fellThrough = false
   Runtime.call("world.talk", fallback, {}, { name = "A_VANILLA_NPC" })
