@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.3.0 -- the myths wait for you
+
+Checked by the test suite, not yet played through in the game: if something looks
+wrong, open an issue.
+
+Everything from the 0.3.0 betas, and:
+
+- **RUMOURS**, off by default: a row on the START menu with one vague line for
+  each myth that is switched on, and whether it turned out to be true.
+- Running from a myth or losing to it no longer uses it up: Mew, the tower ghost
+  and the kid's reward are still there.
+- Bill's garden has a way out, its entrance is where a warp can fire, and with
+  BILLS GARDEN off the corner is only a corner.
+- The S.S. ANNE keeps coming back while the truck or the kid still has something
+  for you.
+- The tower ghost no longer takes the step that belongs to MAROWAK.
+- With THE TRUCK or THE KID off, they stay silent instead of printing garbage.
+
 ## 0.3.0-beta.4 -- no support link
 
 - The support link is gone from the mod's details and from the README.

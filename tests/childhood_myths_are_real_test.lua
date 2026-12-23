@@ -782,8 +782,7 @@ do
 
     options.rumours = true
     local pages = read()
-    -- this dataset has no VERMILION_CITY, so the S.S. ANNE cannot happen in it
-    T.eq(pages and #pages, 4, "one page per myth this dataset can make happen")
+    T.eq(pages and #pages, 5, "one page per myth this dataset can make happen")
     T.eq(pages and pages[1][2], "IT WAS TRUE!", "a proven myth is marked")
     T.eq(pages and pages[2][2], "SO THEY SAY.", "an unproven one is not")
     for _, page in ipairs(pages or {}) do
@@ -797,9 +796,9 @@ do
 
     options.ghost = false
     pages = read()
-    T.eq(pages and #pages, 3, "a myth switched off is not listed")
+    T.eq(pages and #pages, 4, "a myth switched off is not listed")
 
-    for _, key in ipairs({ "truck", "garden", "kid" }) do options[key] = false end
+    for _, key in ipairs({ "truck", "garden", "anne", "kid" }) do options[key] = false end
     T.check(row() == nil, "with nothing to list there is no row")
     kanto.loader.modOptions[ID] = nil
   end
